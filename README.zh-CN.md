@@ -17,6 +17,8 @@
 
 仓库里附有示例原始的[时间戳](examples/low-tide.txt)、[WebVTT](examples/low-tide.vtt) 和[工程文件](examples/low-tide.json)，都可直接导入内置示例。
 
+[反馈章节时间问题](https://github.com/technology1521/cuefold/issues/new)时，可用 **Low Tide Radio** 把新章节移到 `00:15`，写出预期和实际导出的 WebVTT 起止时间。请勿上传私人录音。
+
 ## 从节目笔记批量导入
 
 在内置示例中点击「粘贴笔记」，粘贴下面四行，或直接点击「填入示例」。

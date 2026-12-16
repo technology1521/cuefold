@@ -17,6 +17,8 @@ The demo synthesizes **Low Tide Radio**, an original 36-second instrumental. It 
 
 The original [timestamps](examples/low-tide.txt), [WebVTT](examples/low-tide.vtt) and [project](examples/low-tide.json) are included. Each works with the built-in demo.
 
+[Report a timing problem](https://github.com/technology1521/cuefold/issues/new) with **Low Tide Radio**. For the chapter moved to `00:15`, include the expected and actual WebVTT times. Keep personal recordings private.
+
 ## Paste a running order
 
 Choose **Paste notes** and paste the lines below into the demo, or select **Try a sample**.
