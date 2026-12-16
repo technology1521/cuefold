@@ -100,6 +100,7 @@
      <button data-label="undo" id="undo"><svg><use href="#i-undo"/></svg></button>
      <button data-label="redo" id="redo"><svg><use href="#i-undo"/></svg></button>
     </div>
+    <button id="paste" data-t="paste" aria-haspopup="dialog"></button>
     <button id="import"><svg><use href="#i-up"/></svg><span data-t="import"></span></button>
    </div>
    <div class="columns"><span>#</span><span data-t="start"></span><span data-t="title"></span></div>
@@ -126,5 +127,26 @@
  </footer>
  <noscript>Enable JavaScript to use Cuefold. 请启用 JavaScript 后重新打开。</noscript>
 </main>
+<dialog id="review" aria-labelledby="reviewTitle" aria-describedby="reviewInfo">
+ <div class="review-top"><h2 id="reviewTitle"></h2><span id="trackLength"></span></div>
+ <p id="reviewInfo"></p>
+ <div id="draft">
+  <div class="review-top">
+   <label for="notes" data-t="notes"></label>
+   <button id="sample" data-t="sample"></button>
+  </div>
+  <textarea id="notes" rows="5" spellcheck="false" autocomplete="off" aria-describedby="reviewInfo"></textarea>
+ </div>
+ <div class="review-top">
+  <p id="summary" aria-live="polite"></p>
+  <button id="fix" data-t="fix" hidden></button>
+ </div>
+ <div id="checklist" role="region" data-label="preview" tabindex="0"></div>
+ <div class="review-actions">
+  <span id="change"></span>
+  <button id="cancel" data-t="cancel"></button>
+  <button id="replace" data-t="replace" disabled></button>
+ </div>
+</dialog>
 </body>
 </html>

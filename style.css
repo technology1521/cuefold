@@ -86,7 +86,7 @@ kbd { font: 12px/1.4 var(--mono); border: 1px solid #bdc8bc; border-radius: 4px;
 .history { margin-left: auto; gap: 2px }
 .history button { height: 34px; width: 34px; padding: 0 }
 .history svg { margin-top: -4px; width: 17px }
-#import { border: 1px solid #d0d9cd; font-size: 13px; height: 34px; padding: 0 12px }
+#import, #paste { border: 1px solid #d0d9cd; font-size: 13px; height: 34px; padding: 0 12px }
 #import svg { width: 16px }
 .columns, .row { display: grid; grid-template-columns: 39px 142px minmax(0,1fr) 36px; gap: 9px; align-items: center; padding: 0 10px }
 .columns { margin-top: 17px; height: 31px; color: #697c74; font-size: 12px; font-weight: 600; border-bottom: 1px solid var(--line) }
@@ -180,7 +180,7 @@ footer a { white-space: nowrap; text-underline-offset: 3px }
   .section-title { gap: 7px }
   .section-title h2 { font-size: 20px }
   .history button { width: 30px }
-  #import { font-size: 12px; gap: 5px; padding: 0 8px }
+  #import, #paste { font-size: 12px; gap: 5px; padding: 0 8px }
   .columns,.row { gap: 2px; padding: 0; grid-template-columns: 29px 104px minmax(0,1fr) 31px }
   .columns { margin-top: 10px }
   .columns span { padding-left: 5px }
@@ -211,4 +211,66 @@ footer a { white-space: nowrap; text-underline-offset: 3px }
 @media(pointer:coarse) {
   .row input:focus { font-size: 16px }
   #hover { display: none }
+}
+body:has(#review[open]) { overflow: hidden }
+#review {
+  background: var(--sheet); border: 0; border-radius: 16px; padding: 22px 24px; color: var(--ink);
+  width: min(630px,95vw); max-width: 95vw; max-height: 94dvh; box-shadow: 0 16px 64px #09231c40;
+  overflow-wrap: anywhere; font-size: 14px;
+}
+#review[open] { display: flex; flex-direction: column }
+#review > * { flex-shrink: 0 }
+#review::backdrop { background: #112f2cdc }
+.review-top,.review-actions { display: flex; align-items: center; justify-content: space-between; gap: 8px }
+.review-top { min-height: 38px }
+#trackLength { font: 14px var(--mono); background: #e6eee5; border-radius: 6px; padding: 4px 8px }
+#reviewInfo { color: var(--muted); margin: 4px 0 9px }
+#draft label,#summary { font-weight: 600 }
+#sample,#fix { color: #285f51; font-size: 13px; padding: 0 4px; text-decoration: underline; text-underline-offset: 3px }
+#notes,#checklist { border: 1px solid #c5d1c6; border-radius: 8px; width: 100% }
+#notes {
+  display: block; resize: vertical; min-height: 96px; max-height: 40dvh;
+  font: 15px/1.5 var(--mono); padding: 10px 12px; color: var(--ink);
+}
+#notes:focus { outline: 2px solid #377c69; outline-offset: -1px }
+#notes::placeholder { color: #647770 }
+#checklist { flex-shrink: 1; min-height: min(90px,25dvh); max-height: min(37dvh,320px); overflow: auto; scrollbar-width: thin }
+.review-row {
+  display: grid; grid-template-columns: minmax(68px,auto) minmax(0,1fr); justify-content: start; gap: 10px;
+  align-items: start; text-align: left; white-space: normal; font-weight: 400; min-height: 39px;
+  width: 100%; padding: 9px 10px; border-radius: 0; height: auto;
+}
+.review-row + .review-row { border-top: 1px solid var(--line) }
+.review-row:focus-visible { outline-offset: -3px }
+.review-row span:first-child { color: var(--muted); font-size: 13px; padding-top: 1px }
+.review-row b { font: 600 14px var(--mono); margin-right: 10px }
+.review-row small { display: block; margin-top: 3px; font-size: 13px; font-weight: 600 }
+.review-row.problem { background: #fff0e4 }
+#review .problem, #review .problem span:first-child { color: #963315 }
+#review .problem:hover { background: #ffe3cc }
+.review-actions { margin-top: 16px }
+#change { flex: 1; font-size: 13px; color: var(--muted) }
+#replace { background: var(--ink); color: white }
+#replace:not(:disabled):hover { background: #25564d }
+@media(max-width:500px) {
+  .edit .section-title { flex-wrap: wrap }
+  .edit .section-title h2 { font-size: 18px }
+  #import svg { display: none }
+  #review { padding: 14px; font-size: 13px }
+  #reviewTitle { font-size: 18px }
+  #notes { font-size: 16px; height: 123px; padding: 8px }
+  #checklist { max-height: 32dvh }
+  .review-row { grid-template-columns: minmax(55px,auto) minmax(0,1fr); gap: 8px; padding-inline: 8px }
+  .review-actions { gap: 4px; margin-top: 10px }
+  .review-actions button { padding-inline: 9px; height: 42px }
+  #change { min-width: 0; font-size: 12px }
+}
+@media(max-width:410px) {
+  .edit .section-title { display: grid; grid-template-columns: auto auto 1fr auto auto }
+  .history { grid-column: 4/6 }
+  #paste { grid-column: 1/4 }
+  #review .review-actions button { padding: 0 7px; font-size: 13px }
+  #paste,#import { padding-inline: 14px; height: 36px; font-size: 13px }
+  #import { grid-column: 4/6 }
+  #import svg { display: block }
 }

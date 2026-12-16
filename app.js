@@ -2,7 +2,7 @@
   'use strict'
   const $ = id => document.getElementById(id)
   const all = css => Array.from(document.querySelectorAll(css))
-  const { Editor, parse, clock, serialize, parseClock, ChapterError, MAX_FILE, DAY } = CueChapters
+  const { Editor, parse, reviewNotes, clock, serialize, parseClock, ChapterError, MAX_FILE, DAY } = CueChapters
   const clamp = (value, min, max) => Math.max(min, Math.min(max, value))
   const index = n => String(n + 1).padStart(2, '0')
   let zh = location.hash === '#zh' || (location.hash !== '#en' && navigator.language.startsWith('zh'))
@@ -415,6 +415,121 @@
     notice()
     render()
   }
+  const review = $('review'), notes = $('notes'), list = $('checklist')
+  let draft = null
+  const message = (key, values) => t(key).replace(/\{(\w+)\}/g,(_,key)=>values[key])
+  function selectLine(item) {
+    notes.focus()
+    notes.setSelectionRange(item.start,item.end)
+  }
+  function drawReview(items,summary,errors) {
+    const fragment = document.createDocumentFragment()
+    let firstIssue
+    for (const item of items) {
+      const row = document.createElement(draft.file ? 'div' : 'button')
+      row.className = 'review-row'
+      const number = document.createElement('span'), content = document.createElement('span')
+      number.textContent = draft.file ? index(fragment.childElementCount) : message('line',{n:item.line})
+      if (!draft.file) row.onclick = () => selectLine(item)
+      if (item.startMs!==undefined) {
+        const time = document.createElement('b')
+        time.textContent = clock(item.startMs)
+        content.append(time,document.createTextNode(item.title))
+      } else {
+        content.textContent = draft.source.slice(item.start,Math.min(item.start+180,item.end))
+        if (item.end-item.start>180) content.append('…')
+      }
+      if (item.issues?.length) {
+        firstIssue ||= item
+        row.classList.add('problem')
+        for (const issue of item.issues) {
+          const detail = document.createElement('small')
+          detail.textContent = message(issue.code,{n:issue.ref})
+          content.append(detail)
+        }
+      }
+      row.append(number,content)
+      fragment.append(row)
+    }
+    list.replaceChildren(fragment)
+    list.hidden = !items.length
+    $('summary').textContent = summary
+    $('summary').classList.toggle('problem',!!errors)
+    $('fix').hidden = !firstIssue
+    $('fix').onclick = firstIssue ? () => {
+      list.querySelector('.problem').scrollIntoView({block:'nearest'})
+      selectLine(firstIssue)
+    } : null
+    $('replace').disabled = !draft.chapters
+    $('change').textContent = message('change',{from:draft.before.length,to:draft.chapters?.length ?? '–'})
+  }
+  function readNotes() {
+    draft.source = notes.value
+    $('sample').disabled = !!draft.source
+    draft.chapters = null
+    try {
+      const data = reviewNotes(draft.source,duration)
+      draft.chapters = data.chapters
+      drawReview(data.entries,message('counts',{n:data.nonblank-data.errors,e:data.errors,b:data.blank}), data.errors)
+    } catch (error) {
+      if (!(error instanceof ChapterError)) throw error
+      drawReview([],t(error.code==='badFile' ? 'pasteSize' : error.code),true)
+    }
+  }
+  function showReview(file,data) {
+    if (!editor || pending || review.open) return notice('wait')
+    ++generation
+    media.pause()
+    notice()
+    draft = {file,before:editor.rows,track:editor,...data}
+    $('trackLength').textContent = clock(duration)
+    $('reviewTitle').textContent = t(file ? 'fileTitle' : 'pasteTitle')
+    $('draft').hidden = !!file
+    if (file) {
+      const details = [file.name]
+      if (data.positionMs!==null) details.push(message('restore',{time:clock(data.positionMs)}))
+      if (data.gaps) details.push(t('fileGap'))
+      $('reviewInfo').textContent = details.join(' · ')
+      drawReview(data.chapters,message('fileCount',{n:data.chapters.length}))
+    } else {
+      $('reviewInfo').textContent = t('instructions')
+      notes.value = ''
+      notes.placeholder = t('pasteSample')
+      readNotes()
+    }
+    review.showModal()
+    list.scrollTop = review.scrollTop = 0
+    if (!file) notes.focus()
+    else $('cancel').focus()
+  }
+  function closeReview() {
+    review.close()
+    notes.value = ''
+    list.replaceChildren()
+    $('reviewInfo').textContent = ''
+    $('fix').onclick = null
+    draft = null
+  }
+  $('paste').onclick = () => showReview()
+  $('sample').onclick = () => {
+    if (notes.value) return
+    notes.value = t('pasteSample')
+    readNotes()
+    notes.focus()
+  }
+  notes.oninput = readNotes
+  review.oncancel = e => { e.preventDefault(); closeReview() }
+  $('cancel').onclick = closeReview
+  $('replace').onclick = () => {
+    if (!draft.file && draft.source!==notes.value) return readNotes()
+    if (!draft.chapters) return
+    const {before,track,chapters,positionMs,gaps} = draft
+    closeReview()
+    if (pending || editor!==track || editor.rows!==before) return notice('stale')
+    if (!update(chapters)) return
+    if (positionMs!=null) seekTo(positionMs,true)
+    notice(gaps ? 'gap' : editor.rows===before ? 'unchanged' : 'importOk','',false)
+  }
   async function loadFile(file) {
     if (!editor || pending) return notice('wait')
     if (!file || file.size>MAX_FILE) return notice('badFile')
@@ -422,13 +537,7 @@
     try {
       const raw = new TextDecoder('utf-8',{fatal:true}).decode(await file.arrayBuffer())
       if (id!==generation) return
-      const data = parse(raw,duration)
-      update(data.chapters)
-      if (data.positionMs!==null) {
-        media.pause()
-        seekTo(data.positionMs,true)
-      }
-      notice(data.gaps ? 'gap' : 'importOk','',false)
+      showReview(file,parse(raw,duration))
     } catch (error) { if (id===generation) fail(error) }
   }
   $('file').onchange = e => { if (e.target.files.length) openAudio(e.target.files[0]) }
@@ -504,7 +613,7 @@
   window.addEventListener('pointerdown',()=>{ keyboardFocus=false })
   window.addEventListener('keydown',e => {
     if (e.key==='Tab') keyboardFocus=true
-    if (!editor || e.isComposing || e.altKey || e.target.matches('input[type=text], textarea, [contenteditable]')) return
+    if (review.open || !editor || e.isComposing || e.altKey || e.target.matches('input[type=text], textarea, [contenteditable]')) return
     const key = e.key.toLowerCase()
     if (e.metaKey || e.ctrlKey) {
       if (key!=='z' && key!=='y') return
@@ -525,6 +634,7 @@
   for (const event of ['dragover','drop']) window.addEventListener(event,e=>{
     if (!e.dataTransfer.types.includes('Files')) return
     e.preventDefault()
+    if (review.open) return
     if (event==='dragover') { document.body.classList.add('drop'); return }
     document.body.classList.remove('drop')
     if (e.dataTransfer.files.length!==1) return notice('one')
