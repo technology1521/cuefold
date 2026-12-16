@@ -1,0 +1,24 @@
+{
+  "format": "cuefold",
+  "version": 1,
+  "durationMs": 36000,
+  "positionMs": 14250,
+  "chapters": [
+    {
+      "startMs": 0,
+      "title": "Salt in the air"
+    },
+    {
+      "startMs": 9000,
+      "title": "A buoy answers"
+    },
+    {
+      "startMs": 18000,
+      "title": "Turning tide"
+    },
+    {
+      "startMs": 27000,
+      "title": "The last ferry"
+    }
+  ]
+}

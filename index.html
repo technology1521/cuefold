@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; media-src blob:; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
+<meta name="referrer" content="no-referrer">
+<title>Cuefold · Offline podcast chapter editor</title>
+<meta name="description" content="Mark chapters while listening to audio locally. Edit timestamps on a waveform, export plain text and WebVTT or save a Cuefold project.">
+<link rel="icon" href="mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+<script src="chapters.js" defer></script>
+<script src="sound.js" defer></script>
+<script src="wave.js" defer></script>
+<script src="words.js" defer></script>
+<script src="app.js" defer></script>
+</head>
+<body>
+<svg class="icons" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+ <symbol id="i-open" viewBox="0 0 24 24"><path d="M3 17V5h7l3 3h7v3M3 19l2-8h17l-2 8z"/></symbol>
+ <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 16V3M7 8l5-5 5 5M4 14v6h16v-6"/></symbol>
+ <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 3v13l5-5M12 16l-5-5M4 15v5h16v-5"/></symbol>
+ <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 4v16M4 12h16"/></symbol>
+ <symbol id="i-minus" viewBox="0 0 24 24"><path d="M4 12h16"/></symbol>
+ <symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7M14 10v7"/></symbol>
+ <symbol id="i-undo" viewBox="0 0 24 24"><path d="M4 10h10a6 6 0 0 1 0 12h-3M9 4l-6 6 6 6"/></symbol>
+ <symbol id="i-lock" viewBox="0 0 24 24"><path d="M5 10h14v11H5zM8 10V7a4 4 0 1 1 8 0v3M12 14v3"/></symbol>
+ <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4l13 8-13 8z" fill="currentColor"/></symbol>
+ <symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 5v14m8-14v14" stroke-width="4"/></symbol>
+ <symbol id="i-back" viewBox="0 0 24 24"><path d="M3 3v6h6M3 9a9.5 9.5 0 1 1 3 10"/></symbol>
+ <symbol id="i-check" viewBox="0 0 24 24"><path d="M4 12l5 5L20 6"/></symbol>
+</svg>
+<header>
+ <div class="wrap">
+  <h1><img src="mark.svg" alt="" width="38" height="38">Cuefold</h1>
+  <span class="tagline" data-t="tagline"></span>
+  <span class="private"><svg><use href="#i-lock"/></svg><span data-t="local"></span></span>
+  <button id="language"></button>
+  <button id="open"><svg><use href="#i-open"/></svg><span data-t="open"></span></button>
+ </div>
+</header>
+<main class="wrap">
+ <input id="file" type="file" accept="audio/*,.wav,.mp3,.m4a,.ogg,.opus,.aac,.flac,.webm" hidden>
+ <input id="chapterFile" type="file" accept=".txt,.vtt,.json" hidden>
+ <section id="player" data-label="player">
+  <div class="record">
+   <svg class="cover" viewBox="0 0 220 220" aria-hidden="true">
+    <rect width="220" height="220" fill="#f6dcaa"/>
+    <circle cx="141" cy="75" r="46" fill="#fb7045"/>
+    <g fill="none" stroke="#173935" stroke-linecap="round" stroke-width="2.4">
+     <path d="M35 61q7-3 13 4 2-8 11-9M72 43q6-2 9 3 2-6 8-7M54 31q4-1 8 3 2-6 6-6"/>
+    </g>
+    <path d="M-5 109L31 91 62 100 81 95 110 103 142 93 157 94 196 68 223 76V153H-5Z" fill="#81a893"/>
+    <path d="M-5 113Q18 99 52 104T102 111L148 108 188 96 226 91V145H-5Z" fill="#487d71"/>
+    <path d="M-3 116H225V223H-3Z" fill="#1e5453"/>
+    <path d="M0 123Q49 113 117 125T220 121M-4 139Q65 119 107 138T225 131M-4 153Q52 136 114 153T225 144M0 171Q43 153 119 168T226 161M3 186Q74 166 133 184T225 175M0 204Q49 180 110 200T220 191M-5 219Q45 197 106 215T226 209" fill="none" stroke="#98cbb0" stroke-width="4"/>
+    <path d="M89 121h63m-42 5h27m-35 7h56m-44 7h24m-32 8h47m-19 7h14m-43 7h18" stroke="#f9cd92" stroke-linecap="round" stroke-width="3"/>
+    <path d="M0 71L19 80 21 99 36 102 48 112 66 117 90 149 69 163 61 185 31 185 0 201ZM125 221l7-30 24-7 20-30 19-6 28-20v96Z" fill="#123836"/>
+    <path d="M36 105l6-48h13l7 58z" fill="#fff4d8"/>
+    <path d="M40 73h17l1 9H39zm-2 17h21l1 10H37z" fill="#e45c39"/>
+    <path d="M40 58V45h17v13H40zm-3-13 12-9 11 9zM36 57h25v4H36zm10 42h6v12h-6z" fill="#123836"/>
+    <path d="M44 49h4v6h-4zm6 0h4v6h-4z" fill="#fff0ad"/>
+    <path d="M-1 106l25-6 48 8 14 15 10 32-65 31-32-3z" fill="#123836"/>
+    <path d="M9 118l20-9m5 7 6-3m-17 16 28-10m-44 26 36-11m-16 19 36-16m-46 30 19-6m140 37 34-26m-41 37 25-18m-5-12 15-13" stroke="#457769" stroke-width="3.4"/>
+   </svg>
+   <div class="deck">
+    <div class="track">
+     <h2 id="track"></h2>
+     <span id="badge" data-t="example"></span>
+     <span id="codec"></span>
+     <div class="zoom">
+      <button id="less" data-label="less"><svg><use href="#i-minus"/></svg></button>
+      <button id="scale" data-label="fit">1×</button>
+      <button id="more" data-label="more"><svg><use href="#i-plus"/></svg></button>
+     </div>
+    </div>
+    <div id="wave">
+     <canvas id="chart" role="img" data-label="wave"></canvas>
+     <input id="seek" type="range" min="0" max="36000" value="0" step="1" data-label="seek">
+     <output id="hover" hidden></output>
+    </div>
+    <div class="transport">
+     <button id="back" data-label="back"><svg><use href="#i-back"/></svg>5</button>
+     <button id="play" data-label="play"><svg><use href="#i-play"/></svg></button>
+     <button id="forward" data-label="forward"><svg><use href="#i-back"/></svg>5</button>
+     <div class="counter"><button id="time" data-label="goto">00:00.000</button><input id="seekTime" type="text" data-label="goto" spellcheck="false" hidden><span>/</span><span id="duration">00:36</span></div>
+     <button id="speed" data-label="speed">1×</button>
+     <button id="mark"><svg><use href="#i-plus"/></svg><span data-t="add"></span><kbd>M</kbd></button>
+    </div>
+   </div>
+  </div>
+  <div id="analysis" role="status" hidden></div>
+ </section>
+ <div id="status" hidden aria-live="polite"><span id="message"></span><button id="close" data-label="close">×</button></div>
+ <div class="workspace">
+  <section class="paper edit">
+   <div class="section-title">
+    <h2 data-t="chapters"></h2><span id="count"></span>
+    <div class="history">
+     <button data-label="undo" id="undo"><svg><use href="#i-undo"/></svg></button>
+     <button data-label="redo" id="redo"><svg><use href="#i-undo"/></svg></button>
+    </div>
+    <button id="import"><svg><use href="#i-up"/></svg><span data-t="import"></span></button>
+   </div>
+   <div class="columns"><span>#</span><span data-t="start"></span><span data-t="title"></span></div>
+   <div id="rows"></div>
+   <div id="empty" hidden><p data-t="first"></p><button id="zero" data-t="zero"></button></div>
+   <div class="tip"><span data-t="tip"></span><button data-t="exampleButton" id="example"></button></div>
+  </section>
+  <section class="paper output">
+   <div class="section-title"><h2 data-t="export"></h2><span class="previewLabel" data-t="preview"></span></div>
+   <div class="tabs" role="group" data-label="formats">
+    <button data-format="txt" data-t="txt" aria-pressed="true"></button>
+    <button data-format="vtt" aria-pressed="false">WebVTT</button>
+    <button data-format="json" data-t="project" aria-pressed="false"></button>
+   </div>
+   <pre id="preview" tabindex="0" data-label="preview"></pre>
+   <p id="formatHelp"></p>
+   <button id="save"><svg><use href="#i-down"/></svg><span></span></button>
+  </section>
+ </div>
+ <footer>
+  <div class="keys"><kbd data-t="space"></kbd><span data-t="toggle"></span><kbd>←</kbd><kbd>→</kbd><span data-t="skip"></span><kbd>M</kbd><span data-t="add"></span></div>
+  <span class="footnote" data-t="lost"></span>
+  <a href="https://github.com/technology1521/cuefold" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+ </footer>
+ <noscript>Enable JavaScript to use Cuefold. 请启用 JavaScript 后重新打开。</noscript>
+</main>
+</body>
+</html>
